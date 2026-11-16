@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hub</title>
+<style>
+:root{
+  --bg:#f6f5f2;--card:#ffffff;--ink:#1f2328;--muted:#6a6f76;--line:#e4e2dc;
+  --accent:#2f6f5e;--accent-soft:#e3efe9;
+  --found:#6a6f76;--applied:#2c5fa8;--viewed:#7a5aa8;--replied:#b7791f;--interview:#2f6f5e;--offer:#1d7a3a;--rejected:#b23b3b;--withdrawn:#8a8a8a;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#9aa0a6;--line:#2e3237;--accent:#6fbfa6;--accent-soft:#22332d;
+  --found:#9aa0a6;--applied:#7aa7e6;--viewed:#b39ae0;--replied:#e0b060;--interview:#6fbfa6;--offer:#6fd08a;--rejected:#e57b7b;--withdrawn:#888}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{padding:20px 16px 0;max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;margin:16px 0 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;padding:10px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--accent);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card .n{font-size:26px;font-weight:700}
+.card .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 10px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{width:100%;min-height:220px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;color:#fff}
+.tablewrap{overflow-x:auto}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.due{color:var(--rejected);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.score{display:flex;align-items:center;gap:18px}
+.ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ring span{background:var(--card);width:84px;height:84px;border-radius:50%;display:grid;place-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border-radius:20px;font-size:13px;border:1px solid var(--line)}
+.chip.ok{background:var(--accent-soft);border-color:transparent}
+.chip.miss{border-color:var(--rejected);color:var(--rejected)}
+ul.checks{list-style:none;padding:0;margin:0}
+ul.checks li{padding:4px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hubTitle">Job Hub</h1>
+  <div class="sub" id="updated"></div>
+  <nav>
+    <button class="on" data-tab="tracker">Tracker</button>
+    <button data-tab="ats">ATS Checker</button>
+  </nav>
+</header>
+<main>
+  <section id="tracker">
+    <div class="cards" id="cards"></div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Goal: a job by <span id="goalLabel"></span></h2>
+        <div class="row" style="justify-content:space-between"><span id="daysLeft"></span><span class="muted" id="weekCount"></span></div>
+        <div class="bar" style="margin-top:8px"><div id="weekBar"></div></div>
+      </div>
+      <div class="panel">
+        <h2>Follow ups due</h2>
+        <div id="followups" class="muted">None right now.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <input id="q" placeholder="Search company or role" style="flex:1;min-width:180px">
+        <select id="f"><option value="">All statuses</option></select>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Last contact</th><th>Next step</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="muted" style="font-size:13px;margin:10px 0 0">To change anything, tell Claude, for example "mark Westpac as rejected".</p>
+    </div>
+  </section>
+
+  <section id="ats" class="hidden">
+    <div class="grid2">
+      <div class="panel">
+        <h2>1. Your CV</h2>
+        <div class="row" style="margin-bottom:8px"><input type="file" id="cvFile" accept=".txt,.md,.docx,.pdf"><span class="muted" style="font-size:13px">or paste below</span></div>
+        <textarea id="cv" placeholder="Paste CV text here"></textarea>
+      </div>
+      <div class="panel">
+        <h2>2. Job ad</h2>
+        <input id="title" placeholder="Job title, e.g. Test Analyst" style="width:100%;margin-bottom:8px">
+        <textarea id="ad" placeholder="Paste the full job ad here"></textarea>
+      </div>
+    </div>
+    <div style="margin-bottom:16px"><button class="btn" id="run">Check my CV</button></div>
+    <div id="result" class="hidden">
+      <div class="panel score">
+        <div class="ring" id="ring"><span id="scoreNum"></span></div>
+        <div><h2 style="margin:0" id="verdict"></h2><div class="muted" id="verdictSub"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Keywords you have</h2><div class="chips" id="have"></div></div>
+        <div class="panel"><h2>Keywords missing</h2><div class="chips" id="miss"></div><p class="muted" style="font-size:13px">Only add the ones that are true for you.</p></div>
+      </div>
+      <div class="panel"><h2>Format checks</h2><ul class="checks" id="checks"></ul></div>
+    </div>
+  </section>
+</main>
+
+<script src="applications/data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const D = Object.assign({owner:"",jobs:[],updated:"",goalDate:"",weeklyTarget:8}, window.TRACKER||{});
+if(!D.goalDate){ const g=new Date(Date.now()+90*864e5); D.goalDate=g.toISOString().slice(0,10); }
+if(D.owner){ document.getElementById("hubTitle").textContent = D.owner+"'s Job Hub"; document.title = D.owner+"'s Job Hub"; }
+const STATUSES = ["Found","Applied","Viewed","Replied","Interview","Offer","Rejected","Withdrawn"];
+const css = s => getComputedStyle(document.documentElement).getPropertyValue("--"+s.toLowerCase()).trim();
+const fmt = d => d ? new Date(d+"T00:00").toLocaleDateString("en-NZ",{day:"numeric",month:"short",year:"numeric"}) : "";
+const daysSince = d => d ? Math.floor((Date.now()-new Date(d+"T00:00"))/864e5) : null;
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["tracker","ats"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));
+});
+
+// Tracker
+document.getElementById("updated").textContent = D.updated ? "Last updated " + fmt(D.updated) : "Not set up yet. Ask Claude to set up your job search.";
+const count = s => D.jobs.filter(j=>j.status===s).length;
+const applied = D.jobs.filter(j=>!["Found","Withdrawn"].includes(j.status)).length;
+const cards = [["Applied",applied],["Replies",count("Replied")+count("Interview")+count("Offer")],["Interviews",count("Interview")],["Offers",count("Offer")],["Rejected",count("Rejected")],["To apply",count("Found")]];
+document.getElementById("cards").innerHTML = cards.map(([l,n])=>`<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+document.getElementById("goalLabel").textContent = fmt(D.goalDate);
+const left = Math.ceil((new Date(D.goalDate+"T00:00")-Date.now())/864e5);
+document.getElementById("daysLeft").textContent = left + " days left";
+const wk = D.jobs.filter(j=>j.dateApplied && daysSince(j.dateApplied)<7).length;
+document.getElementById("weekCount").textContent = `${wk} of ${D.weeklyTarget} applied this week`;
+document.getElementById("weekBar").style.width = Math.min(100,wk/D.weeklyTarget*100)+"%";
+const fu = D.jobs.filter(j=>["Applied","Viewed"].includes(j.status) && daysSince(j.lastContact||j.dateApplied)>=7);
+if(fu.length) document.getElementById("followups").innerHTML = fu.map(j=>`<div><b>${esc(j.company)}</b>, ${esc(j.role)} <span class="due">${daysSince(j.lastContact||j.dateApplied)} days</span></div>`).join("");
+const sel = document.getElementById("f");
+STATUSES.forEach(s=>sel.insertAdjacentHTML("beforeend",`<option>${s}</option>`));
+function draw(){
+  const q = document.getElementById("q").value.toLowerCase(), f = sel.value;
+  const list = D.jobs.filter(j=>(!f||j.status===f) && (j.company+" "+j.role).toLowerCase().includes(q))
+    .sort((a,b)=>(b.dateApplied||b.dateFound||"").localeCompare(a.dateApplied||a.dateFound||""));
+  document.getElementById("rows").innerHTML = list.length ? list.map(j=>`<tr>
+    <td><b>${esc(j.company)}</b>${j.salary?`<div class="muted">${esc(j.salary)}</div>`:""}</td>
+    <td>${j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener">${esc(j.role)}</a>`:esc(j.role)}${j.workType?`<div class="muted">${esc(j.workType)}</div>`:""}</td>
+    <td><span class="pill" style="background:${css(j.status)}">${esc(j.status)}</span></td>
+    <td>${fmt(j.dateApplied)||'<span class="muted">?</span>'}</td>
+    <td>${fmt(j.lastContact)}</td>
+    <td>${esc(j.nextStep)}${j.notes?`<div class="muted">${esc(j.notes)}</div>`:""}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted">Nothing here yet.</td></tr>`;
+}
+document.getElementById("q").oninput = draw; sel.onchange = draw; draw();
+
+// ATS checker
+const STOP = new Set("a about above after again all also am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers him his how i if in into is it its just me more most my no nor not now of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your yours role team work working job candidate candidates experience years year ability skills skill strong excellent good great new zealand auckland nz apply application please including within across across using use used well based must required requirements preferred ideal opportunity company business people support supporting provide providing ensure etc key day days time part full looking join us our we're you'll you're plus".split(" "));
+const SKILLS = ["selenium","selenium webdriver","testcomplete","jira","confluence","hsdes","servicenow","zendesk","freshservice","itil","sql","api","api testing","postman","rest","soapui","jmeter","cypress","playwright","appium","java","python","javascript","c#","git","azure devops","jenkins","ci/cd","agile","scrum","kanban","uat","user acceptance testing","regression testing","functional testing","integration testing","system testing","performance testing","manual testing","automation","test automation","test cases","test plans","test scripts","test strategy","defect management","bug tracking","istqb","stlc","sdlc","windows","windows 10","windows 11","microsoft 365","office 365","active directory","azure ad","entra id","intune","sccm","exchange","teams","sharepoint","networking","tcp/ip","dns","dhcp","vpn","lan","wi-fi","hardware","firmware","bios","embedded","troubleshooting","root cause analysis","remote support","service desk","help desk","ticketing","incident management","problem management","change management","sla","customer service","stakeholder","documentation","reporting","linux","mobile testing","cross browser","accessibility","security testing","data validation","excel","power bi"];
+const has = (text,k) => new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")+"([^a-z0-9]|$)","i").test(text);
+
+function keywords(ad){
+  const low = ad.toLowerCase(), out = new Map();
+  SKILLS.forEach(s=>{ if(has(low,s)) out.set(s,3); });
+  const words = low.replace(/[^a-z0-9#+\/ ]/g," ").split(/\s+/).filter(w=>w.length>3 && !STOP.has(w) && !/^\d+$/.test(w));
+  const freq = {}; words.forEach(w=>freq[w]=(freq[w]||0)+1);
+  Object.entries(freq).filter(([w,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,15).forEach(([w])=>{
+    if(![...out.keys()].some(k=>k.includes(w))) out.set(w,1);
+  });
+  // drop single skills already covered by a longer phrase
+  [...out.keys()].forEach(k=>{ if([...out.keys()].some(o=>o!==k && o.includes(k) && out.get(o)===3)) out.delete(k); });
+  return out;
+}
+
+function check(){
+  const cv = document.getElementById("cv").value, ad = document.getElementById("ad").value, title = document.getElementById("title").value.trim();
+  if(cv.trim().length<100 || ad.trim().length<100){ alert("Please add your CV and the full job ad."); return; }
+  const kw = keywords(ad); let tot=0, got=0; const have=[], miss=[];
+  kw.forEach((w,k)=>{ tot+=w; if(has(cv,k)){got+=w;have.push(k)} else miss.push(k); });
+  const kwScore = tot? got/tot : 0;
+  const words = cv.trim().split(/\s+/).length;
+  const checks = [
+    ["Job title from the ad is on your CV", !!title && has(cv,title), "Put the exact job title in your headline."],
+    ["Has a summary section", /summary|profile/i.test(cv), "Add a Professional Summary heading."],
+    ["Has a skills section", /skills/i.test(cv), "Add a Key Skills heading."],
+    ["Has a work experience section", /experience|employment/i.test(cv), "Use the heading Work Experience."],
+    ["Has an education section", /education|qualification/i.test(cv), "Add an Education heading."],
+    ["Email and phone included", /@/.test(cv) && /\d{3}[\s]?\d{3}/.test(cv), "Put your email and phone at the top."],
+    ["Length is right (350 to 1100 words)", words>=350 && words<=1100, `Your CV is ${words} words.`],
+    ["No dashes (look less AI written)", !/[–—]|\s-\s/.test(cv), "Swap dashes for commas or the word to."],
+    ["Dates on each job", (cv.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{4}/gi)||[]).length>=4, "Use Month Year for every start and end."],
+    ["Mentions work rights", /resident|citizen|visa|work rights/i.test(cv), "Add your work rights (for example NZ Resident) near the top."]
+  ];
+  const fmtScore = checks.filter(c=>c[1]).length/checks.length;
+  const score = Math.round(kwScore*75 + fmtScore*25);
+  const col = score>=80?css("offer"):score>=60?css("replied"):css("rejected");
+  document.getElementById("ring").style.background = `conic-gradient(${col} ${score*3.6}deg, var(--line) 0)`;
+  document.getElementById("scoreNum").textContent = score;
+  document.getElementById("verdict").textContent = score>=80?"Good to send":score>=60?"Close, a few fixes":"Needs tailoring";
+  document.getElementById("verdictSub").textContent = `Keywords ${Math.round(kwScore*100)}% matched. Aim for 80 or more before applying.`;
+  document.getElementById("have").innerHTML = have.map(k=>`<span class="chip ok">${esc(k)}</span>`).join("") || '<span class="muted">None yet</span>';
+  document.getElementById("miss").innerHTML = miss.map(k=>`<span class="chip miss">${esc(k)}</span>`).join("") || '<span class="muted">Nothing missing</span>';
+  document.getElementById("checks").innerHTML = checks.map(([l,ok,tip])=>`<li>${ok?"✅":"⚠️"} ${l}${ok?"":` <span class="muted">${tip}</span>`}</li>`).join("");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("run").onclick = check;
+
+document.getElementById("cvFile").onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return; const box = document.getElementById("cv");
+  try{
+    if(/\.docx$/i.test(f.name)){ box.value = (await mammoth.extractRawText({arrayBuffer: await f.arrayBuffer()})).value; }
+    else if(/\.pdf$/i.test(f.name)){
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise; let t="";
+      for(let i=1;i<=pdf.numPages;i++){ const p = await pdf.getPage(i); t += (await p.getTextContent()).items.map(x=>x.str).join(" ")+"\n"; }
+      box.value = t;
+    } else box.value = await f.text();
+  }catch(err){ alert("Could not read that file. Please paste the text instead."); }
+};
+</script>
+</body>
+</html>
