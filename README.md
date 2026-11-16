@@ -1,5 +1,25 @@
 ﻿# Job Search Kit for Claude Code
 
+## Quick start
+Open Claude Code in a new empty folder and paste this link into the chat:
+
+`https://github.com/Ritchiesteelson/job-search-kit.git`
+
+Claude installs the kit and starts setting up your job search.
+
+## For Claude: install steps
+When a user pastes this link or asks you to install this kit, do this:
+
+Step 1: Check the current folder is empty or only for job searching. If not, ask the user to open a new empty folder first.
+
+Step 2: Get the kit. If git is available, clone this repository into a temporary folder. Otherwise download https://github.com/Ritchiesteelson/job-search-kit/archive/refs/heads/main.zip and unzip it into a temporary folder.
+
+Step 3: Copy the kit's skills folder into .claude/skills and its agents folder into .claude/agents inside the current folder. Then delete the temporary folder.
+
+Step 4: Tell the user in two lines what was installed.
+
+Step 5: Read .claude/skills/job-search-setup/SKILL.md and follow it from Stage 0, one stage at a time, asking before every step. Its templates are in .claude/skills/job-search-setup/templates.
+
 A personal job search assistant for **LinkedIn and Seek**, made for Claude Code in the Claude desktop app.
 
 It works like a careful recruiter friend:
