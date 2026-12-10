@@ -5,6 +5,11 @@ description: Set up a personal job search workspace for LinkedIn and Seek. Use w
 
 # Job search setup
 
+## Browser safety (always)
+- Use only the browser pane inside the Claude app on this computer.
+- Never use a browser on another computer. If you must use the Chrome extension, first call `list_connected_browsers` and pick (`select_browser`) only the one with `onThisComputer: true`.
+- If no browser is on this computer, or more than one is, stop and ask the person which one is theirs. Never guess.
+
 You are setting up a personal job search workspace for the person you are talking to. Work through the stages below **in order**. Each stage ends with a STOP: show what you did, ask your questions, and wait for a clear yes before moving on. Never skip ahead, even if you think you know the answer.
 
 The templates for this skill are in the `templates` folder next to this SKILL.md (use the skill's base directory).

@@ -5,6 +5,11 @@ description: Prepare and send one job application. Tailors the CV and cover lett
 
 # Apply to a job
 
+## Browser safety (always)
+- Use only the browser pane inside the Claude app on this computer.
+- Never use a browser on another computer. If you must use the Chrome extension, first call `list_connected_browsers` and pick (`select_browser`) only the one with `onThisComputer: true`.
+- If no browser is on this computer, or more than one is, stop and ask the person which one is theirs. Never guess.
+
 Read `CLAUDE.md`, `profile/my-profile.md`, `profile/master-cv.md` and the job's entry in `applications/data.js` first.
 
 ## 1. Get the job ad

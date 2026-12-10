@@ -5,6 +5,11 @@ description: Search LinkedIn and Seek for jobs that match the person's profile, 
 
 # Find jobs
 
+## Browser safety (always)
+- Use only the browser pane inside the Claude app on this computer.
+- Never use a browser on another computer. If you must use the Chrome extension, first call `list_connected_browsers` and pick (`select_browser`) only the one with `onThisComputer: true`.
+- If no browser is on this computer, or more than one is, stop and ask the person which one is theirs. Never guess.
+
 Read `CLAUDE.md`, `profile/my-profile.md`, `profile/master-cv.md` and `applications/data.js` first. If they do not exist, run the `job-search-setup` skill instead.
 
 ## Steps

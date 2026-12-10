@@ -1,5 +1,7 @@
 ﻿# Job Search Kit for Claude Code
 
+> **Use your own Claude account.** Don't share one account with anyone. A shared account can open job forms in the other person's browser.
+
 ## Quick start
 Open Claude Code in a new empty folder and paste this link into the chat:
 
@@ -95,7 +97,7 @@ Set up my job search. Use the job-search-setup skill and go one step at a time. 
 Claude will then:
 1. **Ask for your CV.** Drag your CV file (PDF or Word) into the chat.
 2. **Ask you some questions:** contact details, work rights, the jobs you want, minimum salary, on site, hybrid or remote, and start date.
-3. **Open LinkedIn and Seek in the browser pane inside the Claude app** (not your normal browser). **You sign in yourself**; Claude never types your passwords. Claude reads your profiles and shows you what doesn't match your CV. It won't change anything unless you say yes.
+3. **Open LinkedIn and Seek in the browser pane inside the Claude app** (not your normal browser). Claude only ever uses a browser on your own computer. **You sign in yourself**; Claude never types your passwords. Claude reads your profiles and shows you what doesn't match your CV. It won't change anything unless you say yes.
 4. **Build your master CV** and ask you to check that everything is true.
 5. **Create your job tracker** (`portal.html`) and open it so you can see it.
 6. **Offer to find your first jobs.**
