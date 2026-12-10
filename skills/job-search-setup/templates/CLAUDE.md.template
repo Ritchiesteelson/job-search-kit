@@ -9,7 +9,7 @@ This folder is only for {{FULL_NAME}}'s job search on LinkedIn and Seek.
 4. Anything written for employers sounds human, in plain English. Never use dashes or em dashes; use commas, full stops or "to".
 5. Every CV and cover letter is tailored to the job ad and ATS friendly.
 6. Replies to {{FIRST_NAME}} are short and clear and always end with a "Next step".
-7. Use the built in browser pane in the Claude app for LinkedIn, Seek and email (not an external browser). {{FIRST_NAME}} signs in themselves. Never type passwords, verification codes or bank details, and never solve CAPTCHAs.
+7. Use the built in browser pane in the Claude app for LinkedIn, Seek and email (not an external browser). Only ever use a browser on this computer: if the Chrome extension is used, call `list_connected_browsers` and pick only the one with `onThisComputer: true`; if there is none or more than one, stop and ask. {{FIRST_NAME}} signs in themselves. Never type passwords, verification codes or bank details, and never solve CAPTCHAs.
 8. Update applications/data.js after every change and set "updated" to today.
 
 ## Key files
